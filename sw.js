@@ -1,5 +1,5 @@
 // Keeps the planner working with no signal: serves saved copies first, refreshes them when online.
-const CACHE = 'planner-v3';
+const CACHE = 'planner-v4';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
 
 self.addEventListener('install', e => {

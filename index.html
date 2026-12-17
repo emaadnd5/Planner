@@ -217,6 +217,45 @@ h2 .mv{margin-left:auto;min-height:36px;padding:0 12px;border-radius:999px;borde
 .mini h2{font-size:17px;margin-top:16px}
 .wfull{font-size:14px;margin:16px 0}
 .wfull a{color:var(--uni);font-weight:600}
+.item.dt-on .tick::before,.blk.done .tick::before{background:var(--ac) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat}
+.pbar{display:inline-block;width:54px;height:6px;border-radius:3px;background:var(--plane);vertical-align:middle;overflow:hidden;margin-right:6px}
+.pbar i{display:block;height:100%;background:var(--ac)}
+span.pill{display:inline-flex;align-items:center;background:var(--plane);color:var(--mute)}
+.pill.finish{background:var(--ac);color:var(--bg)}
+.chk{display:flex;gap:12px;align-items:flex-start;margin-top:16px;padding:12px 14px;border-radius:12px;background:var(--plane);cursor:pointer;font-size:15px;color:var(--mute)}
+.chk b{color:var(--ink)}
+.chk input{width:22px;height:22px;accent-color:var(--ac);margin:2px 0 0;flex:none}
+.dlyq{min-height:40px;padding:0 14px;border-radius:999px;border:1px dashed var(--mute);background:var(--bg);font-weight:600;font-size:15px}
+.dlyq[aria-pressed=true]{background:var(--ink);color:var(--bg);border:1px solid var(--ink)}
+.seg2{display:inline-flex;background:var(--plane);border-radius:999px;padding:4px;gap:4px;margin:20px 0 0}
+.seg2 button{min-height:40px;padding:0 18px;border:0;border-radius:999px;background:none;font-weight:700;color:var(--mute)}
+.seg2 button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.plan{display:grid;gap:8px}
+@media(min-width:900px){.plan{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:32px;align-items:start}.trayw{position:sticky;top:80px}}
+.hint{font-size:14px;color:var(--mute);margin:0 0 10px}
+.tray{display:flex;flex-wrap:wrap;gap:8px;padding:10px;border:2px dashed var(--line);border-radius:14px;min-height:64px;align-content:flex-start}
+.tray.over{border-color:var(--ink);background:var(--plane)}
+.chip2{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 12px 0 0;border-radius:12px;background:var(--card);border:1px solid var(--line);font-weight:600;font-size:15px;max-width:100%;cursor:grab;user-select:none;-webkit-user-select:none}
+.chip2 i{width:8px;height:8px;border-radius:50%;background:var(--ac);flex:none}
+.chip2 .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip2.picked{outline:3px solid var(--ac);outline-offset:1px;background:color-mix(in srgb,var(--ac) 12%,var(--card))}
+.grip{width:30px;align-self:stretch;display:grid;place-items:center;color:var(--mute);touch-action:none;cursor:grab;font-size:13px;letter-spacing:-3px;flex:none}
+.tl{border-top:1px solid var(--line)}
+.slot{display:grid;grid-template-columns:52px minmax(0,1fr);border-bottom:1px solid var(--line);min-height:52px}
+.slot .hr{font-size:13px;color:var(--mute);padding-top:10px;font-feature-settings:"tnum";line-height:1.3}
+.slot .in{display:grid;gap:6px;padding:6px 0;align-content:start}
+.slot.now{background:color-mix(in srgb,var(--late) 7%,transparent)}
+.slot.now .hr{color:var(--late);font-weight:700}
+.can .slot{cursor:copy}
+.can .slot:hover,.slot.over{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.blk{display:grid;grid-template-columns:40px minmax(0,1fr) 30px 40px;align-items:center;background:color-mix(in srgb,var(--ac) 13%,var(--card));border-radius:10px;min-height:46px}
+.blk .tick{height:46px;width:40px}
+.blk .body{min-height:46px;padding:6px 4px}
+.blk.done .body .t{text-decoration:line-through;color:var(--mute)}
+.blk .x{width:40px;height:40px;font-size:20px}
+.drag-ghost{position:fixed;left:0;top:0;z-index:80;pointer-events:none;opacity:.92;box-shadow:0 12px 30px rgba(0,0,0,.28);width:min(300px,75vw);margin:0}
+.drag-src{opacity:.35}
+body.dragging{user-select:none;-webkit-user-select:none;cursor:grabbing}
 @media(prefers-reduced-motion:reduce){.panel{animation:none}}
 </style>
 </head>
@@ -250,6 +289,7 @@ h2 .mv{margin-left:auto;min-height:36px;padding:0 12px;border-radius:999px;borde
     <button type="button" data-qa="general" style="--ac:var(--general)">General</button>
    </div>
    <input type="date" id="qcD" aria-label="Due date (optional)">
+   <button type="button" class="dlyq" id="qcDaily" aria-pressed="false">Do daily</button>
    <button class="primary" type="submit">Add task</button>
   </div>
  </form>
@@ -300,7 +340,7 @@ const FIELDS=['title','due','status','priority','notes','tag','platform','weight
 const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 
-let monthView=null,items=new Map(),mode='loading',col=null,selDay=null,q='',editing=null,cur='today',undoFn=null,toastTimer=0,delArmed=false;
+let viewMode=load('hub-view')||'list',picked=null,trayAll=false,plans=new Map(),plansCol=null,justDragged=false,qcDaily=false,monthView=null,items=new Map(),mode='loading',col=null,selDay=null,q='',editing=null,cur='today',undoFn=null,toastTimer=0,delArmed=false;
 const sub=load('hub-sub')||{};
 let lastArea=load('hub-area')||'uni';
 
@@ -315,6 +355,10 @@ const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return iso(d)};
 const validDate=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||'');
 
 const isDone=i=>i.status===KINDS[i.kind].st.at(-1);
+const H0=6,H1=23,DAILY_KINDS=['task','assignment'];
+const isDaily=i=>!!i.daily&&!isDone(i);
+const doneToday=i=>(i.log||[]).includes(today());
+const streak=i=>{const s=new Set(i.log||[]);let d=today();if(!s.has(d))d=addDays(d,-1);let n=0;while(s.has(d)){n++;d=addDays(d,-1)}return n};
 const byDue=(a,b)=>{const x=a.due||'9999',y=b.due||'9999';return x<y?-1:x>y?1:(PRN[a.priority]??1)-(PRN[b.priority]??1)||String(a.title).localeCompare(String(b.title))};
 const match=i=>!q||[i.title,i.tag,i.notes,i.person,i.venue,i.platform,(i.checklist||[]).map(c=>c.t).join(' ')].join(' ').toLowerCase().includes(q);
 const all=()=>[...items.values()];
@@ -326,6 +370,7 @@ function norm(i){
  if(!PR[o.priority])o.priority='med';
  if(!validDate(o.due))o.due='';
  o.title=String(o.title||'Untitled');
+ o.daily=!!o.daily&&DAILY_KINDS.includes(o.kind);o.target=Math.max(0,Math.min(3650,parseInt(o.target)||0));o.log=Array.isArray(o.log)?[...new Set(o.log.filter(validDate))].sort().slice(-1500):[];
  o.checklist=Array.isArray(o.checklist)?o.checklist.filter(c=>c&&typeof c.t==='string').map(c=>({t:c.t,d:!!c.d})):[];
  return o;
 }
@@ -339,7 +384,7 @@ function dueText(i){
 }
 
 function card(i,showArea){
- const K=KINDS[i.kind],d=isDone(i),m=[];
+ const K=KINDS[i.kind],d=isDone(i),dl=isDaily(i),dt=dl&&doneToday(i),n=(i.log||[]).length,m=[];
  if(showArea)m.push(`<span class="ar">${esc(AREAS[i.area].short)} · ${esc(K.one)}</span>`);
  if(i.due)m.push(dueText(i));
  if(i.tag)m.push(`<span>${esc(i.tag)}</span>`);
@@ -350,16 +395,18 @@ function card(i,showArea){
  if(i.venue)m.push(`<span>${esc(i.venue)}</span>`);
  const cl=i.checklist||[];
  if(cl.length)m.push(`<span>${cl.filter(c=>c.d).length}/${cl.length} ${esc(K.list.toLowerCase())}</span>`);
+ if(dl){if(i.target)m.push(`<span><span class="pbar"><i style="width:${Math.min(100,Math.round(n/i.target*100))}%"></i></span>${n}/${i.target} days</span>`);else m.push(`<span>${n} day${n===1?'':'s'} done</span>`);const s=streak(i);if(s>1)m.push(`<span>${s}-day streak</span>`);m.push(dt?'<span>Done today</span>':'<span class="soon">To do today</span>')}
  if(i.priority==='high'&&!d)m.push('<span class="hi">High priority</span>');
- return `<article class="item${d?' done':''}" data-id="${esc(i.id)}" style="--ac:var(--${i.area})">
-<button class="tick" data-act="tick" aria-label="${d?'Mark not done':'Mark done'}: ${esc(i.title)}"></button>
+ const acts=dl?(i.target&&n>=i.target?`<button class="pill finish" data-act="finish" aria-label="Mark complete: ${esc(i.title)}">Complete</button>`:'<span class="pill">Daily</span>'):`${i.due&&!d?`<button class="push" data-act="push" title="Push back a day" aria-label="Push back a day: ${esc(i.title)}">+1 day</button>`:''}<button class="pill" data-act="next" title="Move to next stage">${esc(i.status)}</button>`;
+ return `<article class="item${d?' done':''}${dt?' dt-on':''}" data-id="${esc(i.id)}" style="--ac:var(--${i.area})">
+<button class="tick" data-act="${dl?'dtick':'tick'}" aria-label="${dl?(dt?'Undo today':'Done for today'):(d?'Mark not done':'Mark done')}: ${esc(i.title)}"></button>
 <button class="body" data-act="edit"><span class="t">${esc(i.title)}</span>${m.length?`<span class="m">${m.join('')}</span>`:''}</button>
-<div class="acts">${i.due&&!d?`<button class="push" data-act="push" title="Push back a day" aria-label="Push back a day: ${esc(i.title)}">+1 day</button>`:''}<button class="pill" data-act="next" title="Move to next stage">${esc(i.status)}</button></div></article>`;
+<div class="acts">${acts}</div></article>`;
 }
 const list=(arr,showArea,empty)=>mode==='loading'?'<p class="empty">Opening your planner…</p>':arr.length?`<div class="list">${arr.map(i=>card(i,showArea)).join('')}</div>`:(empty?`<p class="empty">${empty}</p>`:'');
 
 function heroToday(){
- const t=today(),open=all().filter(i=>!isDone(i));
+ const t=today(),open=all().filter(i=>!isDone(i)&&!i.daily);
  const dueT=open.filter(i=>i.due===t).length,late=open.filter(i=>i.due&&i.due<t).length,wk=open.filter(i=>i.due&&i.due>t&&diff(t,i.due)<=7).length;
  const bits=[];
  if(mode!=='loading'){
@@ -376,7 +423,7 @@ function heroToday(){
   const dots=its.length?`<span class="dt">${[...new Set(its.map(i=>i.area))].map(a=>`<i style="background:var(--${a})"></i>`).join('')}</span>`:'';
   g+=`<button class="md${dd===t?' is-today':''}${dd===sel?' sel':''}${sun?' sun':''}${dd<t?' past':''}" data-day="${dd}" aria-pressed="${dd===sel}" aria-label="${esc(fmt(dd))}: ${its.length} due">${n}${dots}</button>`;
  }
- const dayIts=all().filter(i=>i.due===sel).sort((a,b)=>isDone(a)-isDone(b)||byDue(a,b));
+ const dayIts=all().filter(i=>i.due===sel&&!isDaily(i)).sort((a,b)=>isDone(a)-isDone(b)||byDue(a,b));
  const side=dayIts.slice(0,5).map(i=>`<button class="mini${isDone(i)?' done':''}" data-act="edit" data-id="${esc(i.id)}"><i style="background:var(--${i.area})"></i><span>${esc(i.title)}</span></button>`).join('')+(dayIts.length>5?`<span class="more">+${dayIts.length-5} more below</span>`:'');
  const D=parse(sel);
  return `<h1>${new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}</h1><p class="sub">${bits.join(' · ')||'&nbsp;'}</p>
@@ -385,22 +432,46 @@ function heroToday(){
 }
 
 function vToday(){
- const t=today(),open=all().filter(i=>!isDone(i));
+ const t=today(),open=all().filter(i=>!isDone(i)&&!i.daily),dailies=all().filter(isDaily);
  if(q)return `<h2>Search results</h2>`+list(all().filter(match).sort(byDue),true,`Nothing matches “${esc(q)}”.`);
  if(mode!=='loading'&&!items.size&&cur!=='widget')return `<h2>Welcome to your planner</h2><p class="empty">It is empty for now. Use quick add above for a task, or open a section to add assignments, meetings and follow-ups.</p>${areaCards(open)}`;
  const sel=selDay||t;
+ const tog=`<div class="seg2" role="group" aria-label="View"><button type="button" data-view="list" aria-pressed="${viewMode!=='plan'}">Tasks</button><button type="button" data-view="plan" aria-pressed="${viewMode==='plan'}">Plan my day</button></div>`;
+ if(viewMode==='plan'&&mode!=='loading')return tog+vPlan(sel);
  const overdue=open.filter(i=>i.due&&i.due<t).sort(byDue);
  const onDay=open.filter(i=>i.due===sel).sort(byDue);
  const later=open.filter(i=>i.due&&i.due>t&&diff(t,i.due)<=7&&i.due!==sel).sort(byDue);
  const pri=open.filter(i=>!i.due&&i.priority==='high').sort(byDue);
  const dayLabel=sel===t?'Today':fmt(sel);
- let left='';
- if(cur==='widget'){if(overdue.length)left+=`<h2 class="late">Overdue <span>${overdue.length}</span><button type="button" class="mv" data-act="pushall">Move all to today</button></h2>`+list(overdue,true);return left+`<h2>${esc(dayLabel)} <span>${onDay.length}</span></h2>`+list(onDay,true,sel===t?'Nothing due today.':'Nothing due on this day.')+'<p class="wfull"><a href="#today">Open the full planner</a></p>'}
- if(overdue.length)left+=`<h2 class="late">Overdue <span>${overdue.length}</span><button type="button" class="mv" data-act="pushall">Move all to today</button></h2>`+list(overdue,true);
- left+=`<h2>${esc(dayLabel)} <span>${onDay.length}</span></h2>`+list(onDay,true,sel===t?'Nothing due today.':'Nothing due on this day.');
+ const od=overdue.length?`<h2 class="late">Overdue <span>${overdue.length}</span><button type="button" class="mv" data-act="pushall">Move all to today</button></h2>`+list(overdue,true):'';
+ const dsort=dailies.slice().sort((a,b)=>doneToday(a)-doneToday(b)||String(a.title).localeCompare(String(b.title)));
+ const dsec=sel===t&&dailies.length?`<h2>Daily <span>${dailies.filter(doneToday).length} of ${dailies.length} done today</span></h2>`+list(dsort,true):'';
+ const day=`<h2>${esc(dayLabel)} <span>${onDay.length}</span></h2>`+list(onDay,true,sel===t?'Nothing due today.':'Nothing due on this day.');
+ if(cur==='widget')return tog+od+day+dsec+'<p class="wfull"><a href="#today">Open the full planner</a></p>';
+ let left=od+day+dsec;
  left+=`<h2>Next 7 days <span>${later.length}</span></h2>`+list(later,true,'Nothing else due this week.');
  if(pri.length)left+=`<h2>High priority, no date <span>${pri.length}</span></h2>`+list(pri,true);
- return `<div class="cols"><div>${left}</div><aside>${areaCards(open)}</aside></div>`;
+ return tog+`<div class="cols"><div>${left}</div><aside>${areaCards(open)}</aside></div>`;
+}
+
+function vPlan(date){
+ const t=today(),P=plans.get(date),slots=(P?P.slots:[]).filter(s=>items.has(s.id));
+ const placed=new Set(slots.map(s=>s.id));
+ const cand=all().filter(i=>!isDone(i)&&!placed.has(i.id)&&(trayAll||(i.daily&&date===t)||i.due===date||(date===t&&i.due&&i.due<t)||(!i.due&&i.priority==='high')))
+  .sort((a,b)=>(a.daily?1:0)-(b.daily?1:0)||byDue(a,b));
+ const pk=picked&&items.get(picked);
+ const chip=i=>`<div class="chip2${picked===i.id?' picked':''}" data-pid="${esc(i.id)}" data-drag="${esc(i.id)}" style="--ac:var(--${i.area})" role="button" tabindex="0" aria-pressed="${picked===i.id}" aria-label="${esc(i.title)}. Tap, then tap an hour to place it"><span class="grip" aria-hidden="true">⋮⋮</span><i></i><span class="t">${esc(i.title)}</span></div>`;
+ const blk=i=>{const dl=isDaily(i),on=dl?doneToday(i):isDone(i);return `<div class="blk${on?' done':''}" data-id="${esc(i.id)}" data-drag="${esc(i.id)}" style="--ac:var(--${i.area})"><button class="tick" data-act="${dl?'dtick':'tick'}" aria-label="${on?'Mark not done':'Mark done'}: ${esc(i.title)}"></button><button class="body" data-act="edit"><span class="t">${esc(i.title)}</span><span class="m"><span class="ar">${esc(AREAS[i.area].short)}</span>${dl?'<span>Daily</span>':''}</span></button><span class="grip" aria-hidden="true" title="Drag to move">⋮⋮</span><button class="x" data-act="unplan" aria-label="Take off the plan: ${esc(i.title)}">×</button></div>`};
+ const nowH=date===t?new Date().getHours():-1;
+ let tl='';
+ for(let hr=H0;hr<=H1;hr++){
+  const here=slots.filter(s=>s.h===hr).map(s=>items.get(s.id));
+  tl+=`<div class="slot${hr===nowH?' now':''}" data-slot="${hr}"><span class="hr">${pad(hr)}:00${hr===nowH?'<br>now':''}</span><div class="in">${here.map(blk).join('')}</div></div>`;
+ }
+ const extra=slots.filter(s=>s.h<H0||s.h>H1).map(s=>items.get(s.id));
+ const tray=`<div class="tray" data-tray="1">${cand.length?cand.map(chip).join(''):`<p class="empty sm">${slots.length?'Everything is planned.':`Nothing due ${date===t?'today':'on this day'}. Tap “Show all tasks” to plan something else.`}</p>`}</div>`;
+ return `<div class="plan${pk?' can':''}"><div class="trayw"><h2>To plan <span>${cand.length}</span><button type="button" class="mv" data-act="trayall">${trayAll?'Only due tasks':'Show all tasks'}</button></h2><p class="hint">${pk?`Now tap an hour for “${esc(pk.title)}”, or tap it again to cancel.`:'Drag a task by its ⋮⋮ handle onto an hour, or tap it and then tap an hour.'}</p>${tray}</div>
+<div><h2>${date===t?'Today':esc(fmt(date))} <span>${slots.length} planned</span>${slots.length?'<button type="button" class="mv" data-act="clearplan">Clear plan</button>':''}</h2>${extra.length?`<div class="in" style="display:grid;gap:6px;margin-bottom:8px">${extra.map(blk).join('')}</div>`:''}<div class="tl">${tl}</div></div></div>`;
 }
 
 function areaCards(open){
@@ -459,6 +530,11 @@ function onErr(e){
 }
 const newId=()=>col?col.doc().id:'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 function saveLocal(){save('hub-items',all())}
+function normPlan(p){if(!p||!validDate(p.date)||!Array.isArray(p.slots))return null;return {date:p.date,updated:+p.updated||0,slots:p.slots.filter(s=>s&&typeof s.id==='string'&&Number.isInteger(s.h)&&s.h>=0&&s.h<24).slice(0,200).map(s=>({id:s.id,h:s.h}))}}
+function savePlansLocal(){const cut=addDays(today(),-45);save('hub-plans',[...plans.values()].filter(p=>p.date>=cut))}
+function savePlan(P){P={date:P.date,slots:P.slots,updated:Date.now()};plans.set(P.date,P);render();if(mode==='db'&&plansCol){const b=JSON.parse(JSON.stringify(P));enqueue('plan:'+P.date,()=>plansCol.doc(P.date).set(b))}else savePlansLocal()}
+function place(id,hr){const date=selDay||today(),P=plans.get(date)||{date,slots:[]},it=items.get(id);if(!it)return;savePlan({date,slots:[...P.slots.filter(s=>s.id!==id),{id,h:hr}]});toast(`Planned “${it.title}” at ${pad(hr)}:00`)}
+function unplace(id){const date=selDay||today(),P=plans.get(date);if(!P||!P.slots.some(s=>s.id===id))return;savePlan({date,slots:P.slots.filter(s=>s.id!==id)})}
 function upsert(it){
  it={...it,updated:Date.now()};items.set(it.id,it);render();
  if(mode==='db'){const body=JSON.parse(JSON.stringify(it));enqueue(it.id,()=>col.doc(it.id).set(body))}else saveLocal();
@@ -477,7 +553,14 @@ $('#toastU').addEventListener('click',()=>{const f=undoFn;$('#toast').hidden=tru
 
 // main interactions
 document.addEventListener('click',e=>{
- if(e.target.closest('#ed,#sheet,#toast,#qc'))return;
+ if(e.target.closest('#ed,#sheet,#toast,#qc,#xs'))return;
+ if(justDragged){justDragged=false;return}
+ const vb=e.target.closest('[data-view]');
+ if(vb){viewMode=vb.dataset.view;save('hub-view',viewMode);picked=null;render();return}
+ if(!e.target.closest('[data-act]')){
+  const pc=e.target.closest('[data-pid]');if(pc){picked=picked===pc.dataset.pid?null:pc.dataset.pid;render();return}
+  const sl=e.target.closest('[data-slot]');if(sl&&picked){const id=picked;picked=null;place(id,+sl.dataset.slot);return}
+ }
  const mb=e.target.closest('[data-mon]');
  if(mb){const f=parse(monthView||today().slice(0,7)+'-01');f.setMonth(f.getMonth()+(+mb.dataset.mon));monthView=iso(f);render();return}
  const b=e.target.closest('[data-act],[data-day],[data-sub]');if(!b)return;
@@ -485,33 +568,76 @@ document.addEventListener('click',e=>{
  if(b.dataset.sub){sub[cur]=b.dataset.sub;save('hub-sub',sub);render();return}
  const act=b.dataset.act;
  if(act==='pushall'){const t=today(),od=all().filter(i=>!isDone(i)&&i.due&&i.due<t);const prev=od.map(i=>[i.id,i.due]);od.forEach(i=>upsert({...i,due:t}));toast(`Moved ${od.length} to today`,()=>prev.forEach(([id,d])=>{const x=items.get(id);if(x)upsert({...x,due:d})}));return}
+ if(act==='trayall'){trayAll=!trayAll;render();return}
+ if(act==='clearplan'){const date=selDay||today(),prev=plans.get(date);if(!prev)return;savePlan({date,slots:[]});toast('Plan cleared',()=>savePlan({date,slots:prev.slots}));return}
  if(act==='add'){if(mode==='loading'){toast('Still opening your planner, one moment…');return}openEd({area:cur,kind:b.dataset.kind});return}
  const it=items.get(b.closest('[data-id]')?.dataset.id);if(!it)return;
  const st=KINDS[it.kind].st;
  if(act==='edit')openEd(it);
  else if(act==='tick'){const was=it.status,dn=isDone(it);upsert({...it,status:dn?st[0]:st.at(-1)});if(!dn)toast(`Done: “${it.title}”`,()=>upsert({...items.get(it.id)||it,status:was}))}
  else if(act==='push'&&it.due){const was=it.due,nd=addDays(it.due,1);upsert({...it,due:nd});toast(`Moved to ${fmt(nd)}`,()=>{const x=items.get(it.id);if(x)upsert({...x,due:was})})}
+ else if(act==='dtick'){const t=today(),log=new Set(it.log||[]),had=log.has(t);had?log.delete(t):log.add(t);upsert({...it,log:[...log].sort()});if(!had){const n=log.size;toast(it.target&&n===it.target?`Target reached: ${n} day${n===1?'':'s'}! Tap “Complete” when you’re ready.`:`Done for today: “${it.title}”`)}}
+ else if(act==='finish'){const was=it.status;upsert({...it,status:st.at(-1)});toast(`Completed “${it.title}” after ${(it.log||[]).length} day${(it.log||[]).length===1?'':'s'}`,()=>{const x=items.get(it.id);if(x)upsert({...x,status:was})})}
+ else if(act==='unplan')unplace(it.id);
  else if(act==='next')upsert({...it,status:st[(st.indexOf(it.status)+1)%st.length]});
 });
+document.addEventListener('keydown',e=>{const c=e.target.closest&&e.target.closest('[data-pid]');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();c.click()}});
+
+// drag and drop (mouse anywhere on a chip or block, touch by the ⋮⋮ handle)
+let drag=null;
+const dropAt=(x,y)=>{const el=document.elementFromPoint(x,y);return el?el.closest('[data-slot],[data-tray]'):null};
+document.addEventListener('pointerdown',e=>{
+ const src=e.target.closest('[data-drag]');if(!src||e.button>0)return;
+ const handle=e.target.closest('.grip');
+ if(!handle&&(e.pointerType!=='mouse'||e.target.closest('button')))return;
+ drag={id:src.dataset.drag,x:e.clientX,y:e.clientY,src,moved:false,ghost:null,pid:e.pointerId};
+ if(handle)e.preventDefault();
+});
+document.addEventListener('pointermove',e=>{
+ if(!drag||e.pointerId!==drag.pid)return;
+ if(!drag.moved){
+  if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6)return;
+  drag.moved=true;drag.ghost=drag.src.cloneNode(true);drag.ghost.classList.add('drag-ghost');drag.ghost.removeAttribute('data-id');drag.ghost.removeAttribute('data-pid');
+  document.body.appendChild(drag.ghost);drag.src.classList.add('drag-src');document.body.classList.add('dragging');picked=null;
+ }
+ e.preventDefault();
+ drag.ghost.style.transform=`translate(${e.clientX-24}px,${e.clientY-22}px)`;
+ const el=dropAt(e.clientX,e.clientY);
+ document.querySelectorAll('.over').forEach(x=>{if(x!==el)x.classList.remove('over')});if(el)el.classList.add('over');
+ if(e.clientY<80)window.scrollBy(0,-14);else if(e.clientY>innerHeight-90)window.scrollBy(0,14);
+},{passive:false});
+function endDrag(e,cancel){
+ if(!drag||(e&&e.pointerId!==drag.pid))return;
+ const d=drag;drag=null;if(!d.moved)return;
+ d.ghost.remove();d.src.classList.remove('drag-src');document.body.classList.remove('dragging');document.querySelectorAll('.over').forEach(x=>x.classList.remove('over'));
+ justDragged=true;setTimeout(()=>{justDragged=false},350);
+ if(cancel)return;
+ const el=dropAt(e.clientX,e.clientY);
+ if(el&&el.dataset.slot!=null)place(d.id,+el.dataset.slot);else if(el&&el.dataset.tray)unplace(d.id);
+}
+document.addEventListener('pointerup',e=>endDrag(e,false));
+document.addEventListener('pointercancel',e=>endDrag(e,true));
 $('#q').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();render()});
 window.addEventListener('hashchange',()=>{selDay=null;render();window.scrollTo(0,0)});
 
 // quick capture
+$('#qcDaily').addEventListener('click',e=>{qcDaily=!qcDaily;e.currentTarget.setAttribute('aria-pressed',qcDaily)});
 $('#qcA').addEventListener('click',e=>{const b=e.target.closest('[data-qa]');if(!b)return;lastArea=b.dataset.qa;save('hub-area',lastArea);render()});
 $('#qc').addEventListener('submit',e=>{
  e.preventDefault();if(mode==='loading'){toast('Still opening your planner, one moment…');return}
  const t=$('#qcT').value.trim();if(!t){$('#qcT').focus();return}
  const due=validDate($('#qcD').value)?$('#qcD').value:'';
- upsert({id:newId(),area:lastArea,kind:'task',title:t,due,status:'To do',priority:'med',notes:'',tag:'',checklist:[],created:Date.now()});
+ upsert({id:newId(),area:lastArea,kind:'task',title:t,due,status:'To do',priority:'med',notes:'',tag:'',checklist:[],daily:qcDaily,target:0,log:[],created:Date.now()});
  $('#qcT').value='';$('#qcD').value='';$('#qcT').focus();
- toast(`Added to ${AREAS[lastArea].name}`);
+ toast(qcDaily?`Added a daily task to ${AREAS[lastArea].name}. Open it to set how many days.`:`Added to ${AREAS[lastArea].name}`);
+ qcDaily=false;$('#qcDaily').setAttribute('aria-pressed','false');
 });
 
 // editor
 const ed=$('#ed');
 function openEd(src){
  const isNew=!src.id,K=KINDS[src.kind],A=AREAS[src.area];
- const it=isNew?{id:'',area:src.area,kind:src.kind,title:'',due:'',status:K.st[0],priority:'med',notes:'',tag:'',checklist:[]}:{...src,checklist:(src.checklist||[]).map(c=>({...c}))};
+ const it=isNew?{id:'',area:src.area,kind:src.kind,title:'',due:'',status:K.st[0],priority:'med',notes:'',tag:'',checklist:[],daily:false,target:0,log:[]}:{...src,checklist:(src.checklist||[]).map(c=>({...c}))};
  editing=it;delArmed=false;
  const v=n=>esc(it[n]||'');
  const fld=(label,inner)=>`<label class="f"><span>${label}</span>${inner}</label>`;
@@ -522,6 +648,7 @@ function openEd(src){
  h+=`<div class="two">${fld(esc(K.date),inp('due','date'))}${fld('Stage',`<select name="status">${K.st.map(s=>`<option${s===it.status?' selected':''}>${esc(s)}</option>`).join('')}</select>`)}</div>`;
  h+='<div class="two">'+(it.kind==='idea'?fld('Platform',`<select name="platform"><option value="">Choose…</option>${PLATFORMS.map(p=>`<option${p===it.platform?' selected':''}>${p}</option>`).join('')}</select>`):fld(esc(A.tag),inp('tag','text','list="tagl"')))
   +fld('Priority',`<select name="priority">${Object.entries(PR).map(([k,l])=>`<option value="${k}"${k===it.priority?' selected':''}>${l}</option>`).join('')}</select>`)+'</div>';
+ if(DAILY_KINDS.includes(it.kind))h+=`<label class="chk" style="--ac:var(--${it.area})"><input type="checkbox" name="daily"${it.daily?' checked':''}><span><b>Do daily</b><br>Repeats every day: tick it off each day and track your progress.</span></label><div id="dly"${it.daily?'':' hidden'}>${fld('Days needed to finish (optional)',`<input name="target" type="number" min="1" max="3650" inputmode="numeric" value="${it.target||''}" placeholder="For example 30">`)}<p class="xp sm">${(it.log||[]).length?`Done on ${it.log.length} day${it.log.length===1?'':'s'} so far. `:''}When you reach the number, a “Complete” button appears.</p></div>`;
  if(it.kind==='assignment')h+=`<div class="two">${fld('Weighting (%)',inp('weight','number','min="0" max="100" inputmode="numeric"'))}${fld('Word count',inp('words','number','min="0" inputmode="numeric"'))}</div>`;
  if(it.kind==='reading')h+=`<div class="two">${fld('Week',inp('week','number','min="1" inputmode="numeric"'))}${fld('Link (optional)',inp('link','url','placeholder="https://"'))}</div>`+(/^https:\/\//.test(it.link||'')?`<p><a class="openlink" href="${v('link')}" target="_blank" rel="noopener">Open reading</a></p>`:'');
  if(it.kind==='event')h+=fld('Venue',inp('venue'));
@@ -541,7 +668,7 @@ function drawCl(){
 }
 function closeEd(){$('#sheet').hidden=true;document.body.classList.remove('lock');editing=null;ed.innerHTML=''}
 ed.addEventListener('input',e=>{const n=e.target.dataset.clt;if(n!=null&&editing)editing.checklist[+n].t=e.target.value});
-ed.addEventListener('change',e=>{const n=e.target.dataset.cln;if(n!=null&&editing)editing.checklist[+n].d=e.target.checked});
+ed.addEventListener('change',e=>{if(e.target.name==='daily'){const d=$('#dly');if(d)d.hidden=!e.target.checked}const n=e.target.dataset.cln;if(n!=null&&editing)editing.checklist[+n].d=e.target.checked});
 ed.addEventListener('click',e=>{
  const t=e.target;
  if(t.closest('[data-close]')){closeEd();return}
@@ -556,6 +683,7 @@ ed.addEventListener('submit',e=>{
  const fd=new FormData(ed),it={...editing};
  for(const k of FIELDS)if(fd.has(k))it[k]=String(fd.get(k)).trim();
  if(!it.title){ed.querySelector('[name=title]').focus();return}
+ it.daily=fd.has('daily')&&DAILY_KINDS.includes(it.kind);it.target=Math.max(0,parseInt(fd.get('target'))||0);it.log=editing.log||[];
  it.checklist=editing.checklist.filter(c=>c.t.trim()).map(c=>({t:c.t.trim(),d:!!c.d}));
  if(!it.id){it.id=newId();it.created=Date.now()}
  const isNew=!items.has(it.id);
@@ -588,12 +716,12 @@ $('#xclose').addEventListener('click',closeX);
 xs.addEventListener('click',e=>{if(e.target===xs)closeX()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!xs.hidden)closeX()});
 $('#xcopy').addEventListener('click',async()=>{
- xcode=await encode({v:1,at:Date.now(),items:all()});
+ xcode=await encode({v:2,at:Date.now(),items:all(),plans:[...plans.values()]});
  const out=$('#xout');out.value=xcode;out.hidden=false;
  try{await navigator.clipboard.writeText(xcode);$('#xmsg').textContent=`Copied ${items.size} item${items.size===1?'':'s'}. Now send it to yourself and paste it on your other device.`}
  catch(e){out.focus();out.select();$('#xmsg').textContent='Couldn’t copy automatically. The text is selected below: copy it yourself, then send it to your other device.'}
 });
-$('#xshare').addEventListener('click',async()=>{if(!xcode)xcode=await encode({v:1,at:Date.now(),items:all()});try{await navigator.share({title:'My planner tasks',text:xcode})}catch(e){}});
+$('#xshare').addEventListener('click',async()=>{if(!xcode)xcode=await encode({v:2,at:Date.now(),items:all(),plans:[...plans.values()]});try{await navigator.share({title:'My planner tasks',text:xcode})}catch(e){}});
 $('#ximp').addEventListener('click',async()=>{
  const msg=$('#xmsg');let data;
  try{data=await decode($('#xin').value)}catch(e){msg.textContent='That doesn’t look like copied planner tasks. Copy them again on the other device and paste the whole thing.';return}
@@ -604,7 +732,11 @@ $('#ximp').addEventListener('click',async()=>{
   ex?updated++:added++;items.set(i.id,i);
   if(mode==='db'){const body=JSON.parse(JSON.stringify(i));enqueue(i.id,()=>col.doc(i.id).set(body))}
  }
- if(mode!=='db')saveLocal();
+ for(const raw of (Array.isArray(data&&data.plans)?data.plans:[])){
+  const p=normPlan(raw);if(!p)continue;const ex=plans.get(p.date);if(ex&&p.updated<=ex.updated)continue;
+  plans.set(p.date,p);if(mode==='db'&&plansCol){const b=JSON.parse(JSON.stringify(p));enqueue('plan:'+p.date,()=>plansCol.doc(p.date).set(b))}
+ }
+ if(mode!=='db'){saveLocal();savePlansLocal()}
  render();$('#xin').value='';
  msg.textContent=added||updated?`Done: ${added} new, ${updated} updated. Everything else was already up to date.`:'Everything was already up to date.';
 });
@@ -613,6 +745,7 @@ $('#ximp').addEventListener('click',async()=>{
 function startLocal(msg){
  mode='local';col=null;
  items=new Map((load('hub-items')||[]).map(norm).filter(Boolean).map(i=>[i.id,i]));
+ plans=new Map((load('hub-plans')||[]).map(normPlan).filter(Boolean).map(p=>[p.date,p]));
  note(msg??'Saving on this device only. Open this page while signed in to Claude to sync between your phone and laptop.');
  render();
 }
@@ -622,7 +755,7 @@ render();
   startLocal('');
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-  window.addEventListener('storage',e=>{if(e.key==='hub-items'){items=new Map((load('hub-items')||[]).map(norm).filter(Boolean).map(i=>[i.id,i]));render()}});
+  window.addEventListener('storage',e=>{if(e.key==='hub-items'){items=new Map((load('hub-items')||[]).map(norm).filter(Boolean).map(i=>[i.id,i]));render()}if(e.key==='hub-plans'){plans=new Map((load('hub-plans')||[]).map(normPlan).filter(Boolean).map(p=>[p.date,p]));render()}});
   return;
  }
  const C=window.claude;
@@ -630,7 +763,7 @@ render();
  let db=null,user=null,uid=null;
  try{[db,user]=await Promise.all([C.use('db'),C.use('user')]);uid=user?await user.id():null}catch(e){}
  if(!db||!uid){startLocal();return}
- try{col=db.doc('data/users/'+uid+'/hub').collection('items')}catch(e){startLocal();return}
+ try{const root=db.doc('data/users/'+uid+'/hub');col=root.collection('items');plansCol=root.collection('plans')}catch(e){startLocal();return}
  mode='db';
  const timer=setTimeout(()=>note('Can’t reach your saved planner yet. It will appear here once it connects.'),10000);
  col.onSnapshot(s=>{
@@ -638,6 +771,7 @@ render();
   items=new Map(s.docs.map(d=>norm({...d.data(),id:d.id})).filter(Boolean).map(i=>[i.id,i]));
   render();
  },e=>{clearTimeout(timer);if(e&&e.code!=='revoked')note('Lost the connection to your saved planner. Reopen the page to try again.')});
+ plansCol.onSnapshot(s=>{plans=new Map(s.docs.map(d=>normPlan({...d.data(),date:d.id})).filter(Boolean).map(p=>[p.date,p]));render()},()=>{});
 })();
 }
 </script>
